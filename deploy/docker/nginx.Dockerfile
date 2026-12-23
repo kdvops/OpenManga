@@ -12,6 +12,7 @@ ARG GIT_SHA=""
 RUN cd apps/web && bun run build
 
 FROM nginx:1.31-alpine
+RUN apk update && apk upgrade --no-cache && rm -rf /var/cache/apk/*
 COPY deploy/nginx/nginx.conf /etc/nginx/nginx.conf
 # Templates: the image's entrypoint writes conf.d/default.conf and conf.d/openmanga.inc from them at start, filling in
 # only ASSET_CSP_ORIGIN (the bucket origin S3 downloads redirect to, added to the app's CSP; empty for local storage).

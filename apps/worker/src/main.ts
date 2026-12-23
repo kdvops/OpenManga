@@ -33,7 +33,7 @@ await mkdir(config.TEMP_ROOT, { recursive: true }).catch(() => {});
 const gen = generationProcessor(deps);
 const exports = exportProcessor(deps);
 const start: Record<QueueName, () => ReturnType<typeof createWorker>> = {
-  "text-ai": () => createWorker("text-ai", redis, gen, { concurrency: config.TEXT_WORKER_CONCURRENCY }),
+  "text-ai": () => createWorker("text-ai", redis, gen, { concurrency: config.TEXT_WORKER_CONCURRENCY, lockDuration: 15 * 60_000 }),
   "image-generation": () =>
     createWorker("image-generation", redis, gen, {
       concurrency: config.IMAGE_WORKER_CONCURRENCY,

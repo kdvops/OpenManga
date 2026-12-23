@@ -2,9 +2,14 @@ kokoro==0.9.4
 misaki[en]==0.9.4
 soundfile==0.13.1
 numpy<2.3
-fastapi==0.115.12
-uvicorn==0.34.2
+fastapi==0.121.0
+uvicorn==0.35.0
 pydantic==2.11.4
 # Pulled in by kokoro without a bound. 5.10+ fixes the published advisories; transformers 5 needs torch >= 2.6
 # (pinned in the Dockerfile).
-transformers==5.20.2
+transformers==5.25.0
+
+# Security-pinned transitive deps (Trivy fixes)
+setuptools==78.1.1
+wheel==0.46.2
+jaraco.context==6.1.0

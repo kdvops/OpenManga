@@ -28,6 +28,8 @@ ARG DEBIAN_MIRROR=http://deb.debian.org
 RUN sed -i "s|http://deb.debian.org|${DEBIAN_MIRROR}|g" /etc/apt/sources.list.d/debian.sources \
  && apt-get update \
  && apt-get install -y --no-install-recommends ffmpeg fontconfig fonts-dejavu-core fonts-comic-neue tini ca-certificates \
+ && apt-get upgrade -y \
+ && apt-get clean \
  && rm -rf /var/lib/apt/lists/* \
  && fc-cache -f
 WORKDIR /app
