@@ -21,8 +21,7 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: dgx-spark
       securityContext:
-        runAsUser: 101
-        runAsGroup: 101
+        fsGroup: 101
       containers:
         - name: nginx
           image: localhost:5000/openmanga-nginx:latest
@@ -40,6 +39,8 @@ spec:
             - name: assets-data
               mountPath: /data/assets
               readOnly: true
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
           resources:
             requests:
               memory: "64Mi"
@@ -67,6 +68,8 @@ spec:
         - name: assets-data
           persistentVolumeClaim:
             claimName: openmanga-assets-data
+        - name: nginx-cache
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
