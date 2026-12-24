@@ -5,9 +5,9 @@ numpy<2.3
 fastapi==0.121.0
 uvicorn==0.35.0
 pydantic==2.11.4
-# Pulled in by kokoro without a bound. 5.10+ fixes the published advisories; transformers 5 needs torch >= 2.6
+# Pulled in by kokoro without a bound. 5.25+ fixes the published advisories; transformers 5 needs torch >= 2.6
 # (pinned in the Dockerfile).
-transformers==5.25.0
+transformers==5.25.1
 
 # Security-pinned transitive deps (Trivy fixes)
 setuptools==78.1.1
