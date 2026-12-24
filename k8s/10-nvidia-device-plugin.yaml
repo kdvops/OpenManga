@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: nvidia-device-plugin-daemonset
+  namespace: kube-system
+  labels:
+    app: nvidia-device-plugin
+spec:
+  selector:
+    matchLabels:
+      name: nvidia-device-plugin-ds
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        name: nvidia-device-plugin-ds
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: dgx-spark
+      tolerations:
+        - key: "dgx-spark"
+          operator: "Equal"
+          value: "true"
+          effect: "NoSchedule"
+        - key: "nvidia.com/gpu"
+          operator: "Exists"
+          effect: "NoSchedule"
+      serviceAccountName: nvidia-device-plugin-ctr
+      containers:
+        - name: nvidia-device-plugin-ctr
+          image: localhost:5000/nvidia-device-plugin:latest
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--device-discovery-strategy=nvml"
+            - "--pass-device-specs"
+          securityContext:
+            privileged: true
+          env:
+            - name: CUDA_VISIBLE_DEVICES
+              value: "all"
+            - name: LD_LIBRARY_PATH
+              value: "/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:/usr/local/cuda-13.0/targets/sbsa-linux/lib"
+          volumeMounts:
+            - name: dev-plugin-dir
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: host-dev
+              mountPath: /dev
+            - name: nvidia-libs
+              mountPath: /usr/lib/aarch64-linux-gnu
+              readOnly: true
+            - name: host-lib
+              mountPath: /lib/aarch64-linux-gnu
+              readOnly: true
+      volumes:
+        - name: dev-plugin-dir
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+            type: DirectoryOrCreate
+        - name: host-dev
+          hostPath:
+            path: /dev
+        - name: nvidia-libs
+          hostPath:
+            path: /usr/lib/aarch64-linux-gnu
+        - name: host-lib
+          hostPath:
+            path: /lib/aarch64-linux-gnu
