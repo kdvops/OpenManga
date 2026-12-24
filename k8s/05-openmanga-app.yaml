@@ -25,7 +25,8 @@ spec:
         - key: "dgx-spark"
           operator: "Equal"
           value: "true"
-          effect: "NoSchedule"      securityContext:
+          effect: "NoSchedule"
+      securityContext:
         runAsNonRoot: true
         runAsUser: 1001
       containers:
@@ -135,7 +136,8 @@ spec:
         - key: "dgx-spark"
           operator: "Equal"
           value: "true"
-          effect: "NoSchedule"      securityContext:
+          effect: "NoSchedule"
+      securityContext:
         runAsNonRoot: true
         runAsUser: 1001
       terminationGracePeriodSeconds: 360

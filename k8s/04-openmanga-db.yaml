@@ -25,7 +25,8 @@ spec:
         - key: "dgx-spark"
           operator: "Equal"
           value: "true"
-          effect: "NoSchedule"      securityContext:
+          effect: "NoSchedule"
+      securityContext:
         fsGroup: 999
       containers:
         - name: postgres
@@ -112,7 +113,8 @@ spec:
         - key: "dgx-spark"
           operator: "Equal"
           value: "true"
-          effect: "NoSchedule"      securityContext:
+          effect: "NoSchedule"
+      securityContext:
         fsGroup: 999
       containers:
         - name: redis
