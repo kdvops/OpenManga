@@ -6,8 +6,8 @@ metadata:
   labels:
     app: openmanga
 data:
-  default.conf: |
-    resolver 10.43.0.10 valid=10s ipv6=off;
+  default.conf.template: |
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
 
     upstream api_upstream {
       zone api_upstream 64k;
