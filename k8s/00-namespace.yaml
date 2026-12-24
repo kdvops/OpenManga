@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openmanga
+  labels:
+    istio-injection: enabled
+    app.kubernetes.io/name: openmanga

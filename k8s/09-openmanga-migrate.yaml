@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: openmanga-migrate
+  namespace: openmanga
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    app: openmanga
+    component: migrate
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: openmanga
+        component: migrate
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: dgx-spark
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: openmanga-app:1
+          imagePullPolicy: IfNotPresent
+          command: ["bun", "apps/api/src/cli/bootstrap.ts"]
+          envFrom:
+            - configMapRef:
+                name: openmanga-config
+            - secretRef:
+                name: openmanga-secrets
+          env:
+            - name: DATABASE_URL
+              value: "postgres://openmanga:$(POSTGRES_PASSWORD)@openmanga-postgres:5432/openmanga"
+            - name: REDIS_URL
+              value: "redis://openmanga-redis:6379"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"

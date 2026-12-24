@@ -1,0 +1,184 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openmanga-kokoro
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: kokoro
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openmanga
+      component: kokoro
+  template:
+    metadata:
+      labels:
+        app: openmanga
+        component: kokoro
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: dgx-spark
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: kokoro
+          image: openmanga-kokoro:1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: HF_HOME
+              value: "/cache/huggingface"
+            - name: KOKORO_DEVICE
+              value: "cpu"
+            - name: KOKORO_PRELOAD_VOICES
+              value: "af_heart"
+            - name: KOKORO_WORKERS
+              value: "4"
+            - name: OMP_NUM_THREADS
+              value: "2"
+            - name: MKL_NUM_THREADS
+              value: "2"
+            - name: KOKORO_IDLE_UNLOAD_SECONDS
+              value: "600"
+          volumeMounts:
+            - name: kokoro-cache
+              mountPath: /cache
+          resources:
+            requests:
+              memory: "2Gi"
+              cpu: "500m"
+            limits:
+              memory: "6Gi"
+              cpu: "4"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 40
+            successThreshold: 1
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: kokoro-cache
+          persistentVolumeClaim:
+            claimName: openmanga-kokoro-cache
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openmanga-kokoro
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: kokoro
+spec:
+  selector:
+    app: openmanga
+    component: kokoro
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openmanga-whisper
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: whisper
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openmanga
+      component: whisper
+  template:
+    metadata:
+      labels:
+        app: openmanga
+        component: whisper
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: dgx-spark
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: whisper
+          image: openmanga-whisper:1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: HF_HOME
+              value: "/cache/huggingface"
+            - name: WHISPER_MODEL
+              value: "large-v3-turbo"
+            - name: WHISPER_THREADS
+              value: "0"
+            - name: WHISPER_IDLE_UNLOAD_SECONDS
+              value: "300"
+          volumeMounts:
+            - name: whisper-cache
+              mountPath: /cache
+          resources:
+            requests:
+              memory: "2Gi"
+              cpu: "500m"
+            limits:
+              memory: "4Gi"
+              cpu: "4"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 40
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: whisper-cache
+          persistentVolumeClaim:
+            claimName: openmanga-whisper-cache
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openmanga-whisper
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: whisper
+spec:
+  selector:
+    app: openmanga
+    component: whisper
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

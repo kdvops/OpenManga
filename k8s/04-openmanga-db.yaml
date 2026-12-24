@@ -1,0 +1,157 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openmanga-postgres
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openmanga
+      component: postgres
+  template:
+    metadata:
+      labels:
+        app: openmanga
+        component: postgres
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: dgx-spark
+      securityContext:
+        fsGroup: 999
+      containers:
+        - name: postgres
+          image: openmanga-postgres:1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+              name: postgres
+          envFrom:
+            - configMapRef:
+                name: openmanga-config
+            - secretRef:
+                name: openmanga-secrets
+          env:
+            - name: POSTGRES_USER
+              value: "openmanga"
+            - name: POSTGRES_DB
+              value: "openmanga"
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U openmanga -d openmanga"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: openmanga-postgres-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openmanga-postgres
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: postgres
+spec:
+  selector:
+    app: openmanga
+    component: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openmanga-redis
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openmanga
+      component: redis
+  template:
+    metadata:
+      labels:
+        app: openmanga
+        component: redis
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: dgx-spark
+      securityContext:
+        fsGroup: 999
+      containers:
+        - name: redis
+          image: openmanga-redis:1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6379
+              name: redis
+          command:
+            - redis-server
+            - --appendonly
+            - "yes"
+            - --maxmemory
+            - "512mb"
+            - --maxmemory-policy
+            - noeviction
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "768Mi"
+              cpu: "500m"
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 5
+      volumes:
+        - name: redis-data
+          persistentVolumeClaim:
+            claimName: openmanga-redis-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openmanga-redis
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: redis
+spec:
+  selector:
+    app: openmanga
+    component: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379

@@ -1,0 +1,184 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openmanga-api
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openmanga
+      component: api
+  template:
+    metadata:
+      labels:
+        app: openmanga
+        component: api
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: dgx-spark
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: api
+          image: openmanga-app:1
+          imagePullPolicy: IfNotPresent
+          command: ["bun", "apps/api/src/server.ts"]
+          ports:
+            - containerPort: 3000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: openmanga-config
+            - secretRef:
+                name: openmanga-secrets
+          env:
+            - name: DATABASE_URL
+              value: "postgres://openmanga:$(POSTGRES_PASSWORD)@openmanga-postgres:5432/openmanga"
+            - name: REDIS_URL
+              value: "redis://openmanga-redis:6379"
+            - name: KOKORO_URL
+              value: "http://openmanga-kokoro:8000"
+            - name: WHISPER_URL
+              value: "http://openmanga-whisper:8000"
+          volumeMounts:
+            - name: assets-data
+              mountPath: /data/assets
+            - name: tmp-data
+              mountPath: /data/tmp
+            - name: agent-login
+              mountPath: /data/agent-login
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "2"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+        - name: assets-data
+          persistentVolumeClaim:
+            claimName: openmanga-assets-data
+        - name: tmp-data
+          persistentVolumeClaim:
+            claimName: openmanga-tmp-data
+        - name: agent-login
+          persistentVolumeClaim:
+            claimName: openmanga-agent-login
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openmanga-api
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: api
+spec:
+  selector:
+    app: openmanga
+    component: api
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openmanga-worker
+  namespace: openmanga
+  labels:
+    app: openmanga
+    component: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openmanga
+      component: worker
+  template:
+    metadata:
+      labels:
+        app: openmanga
+        component: worker
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: dgx-spark
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      terminationGracePeriodSeconds: 360
+      containers:
+        - name: worker
+          image: openmanga-app:1
+          imagePullPolicy: IfNotPresent
+          command: ["bun", "apps/worker/src/standby.ts"]
+          envFrom:
+            - configMapRef:
+                name: openmanga-config
+            - secretRef:
+                name: openmanga-secrets
+          env:
+            - name: DATABASE_URL
+              value: "postgres://openmanga:$(POSTGRES_PASSWORD)@openmanga-postgres:5432/openmanga"
+            - name: REDIS_URL
+              value: "redis://openmanga-redis:6379"
+            - name: KOKORO_URL
+              value: "http://openmanga-kokoro:8000"
+            - name: WHISPER_URL
+              value: "http://openmanga-whisper:8000"
+          volumeMounts:
+            - name: assets-data
+              mountPath: /data/assets
+            - name: tmp-data
+              mountPath: /data/tmp
+            - name: agent-login
+              mountPath: /data/agent-login
+          resources:
+            requests:
+              memory: "2Gi"
+              cpu: "500m"
+            limits:
+              memory: "6Gi"
+              cpu: "4"
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - test -f /tmp/worker-heartbeat && [ $$(( $$(date +%s) - $$(stat -c %Y /tmp/worker-heartbeat) )) -lt 120 ]
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: assets-data
+          persistentVolumeClaim:
+            claimName: openmanga-assets-data
+        - name: tmp-data
+          persistentVolumeClaim:
+            claimName: openmanga-tmp-data
+        - name: agent-login
+          persistentVolumeClaim:
+            claimName: openmanga-agent-login
