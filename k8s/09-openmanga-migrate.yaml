@@ -25,7 +25,8 @@ spec:
         - key: "dgx-spark"
           operator: "Equal"
           value: "true"
-          effect: "NoSchedule"      restartPolicy: OnFailure
+          effect: "NoSchedule"
+      restartPolicy: OnFailure
       containers:
         - name: migrate
           image: localhost:5000/openmanga-app:latest
