@@ -20,7 +20,12 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: dgx-spark
-      securityContext:
+
+      tolerations:
+        - key: "dgx-spark"
+          operator: "Equal"
+          value: "true"
+          effect: "NoSchedule"      securityContext:
         fsGroup: 999
       containers:
         - name: postgres
@@ -102,7 +107,12 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: dgx-spark
-      securityContext:
+
+      tolerations:
+        - key: "dgx-spark"
+          operator: "Equal"
+          value: "true"
+          effect: "NoSchedule"      securityContext:
         fsGroup: 999
       containers:
         - name: redis

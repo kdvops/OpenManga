@@ -20,7 +20,12 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: dgx-spark
-      restartPolicy: OnFailure
+
+      tolerations:
+        - key: "dgx-spark"
+          operator: "Equal"
+          value: "true"
+          effect: "NoSchedule"      restartPolicy: OnFailure
       containers:
         - name: migrate
           image: localhost:5000/openmanga-app:latest

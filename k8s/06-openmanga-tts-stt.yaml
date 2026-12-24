@@ -20,7 +20,12 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: dgx-spark
-      securityContext:
+
+      tolerations:
+        - key: "dgx-spark"
+          operator: "Equal"
+          value: "true"
+          effect: "NoSchedule"      securityContext:
         runAsNonRoot: true
         runAsUser: 1001
       containers:
@@ -116,7 +121,12 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: dgx-spark
-      securityContext:
+
+      tolerations:
+        - key: "dgx-spark"
+          operator: "Equal"
+          value: "true"
+          effect: "NoSchedule"      securityContext:
         runAsNonRoot: true
         runAsUser: 1001
       containers:
