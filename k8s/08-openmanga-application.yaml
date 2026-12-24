@@ -9,7 +9,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/kdvops/OpenManga.git
-    targetRevision: HEAD
+    targetRevision: gitops
     path: k8s
     directory:
       recurse: true
