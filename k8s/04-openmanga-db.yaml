@@ -24,7 +24,7 @@ spec:
         fsGroup: 999
       containers:
         - name: postgres
-          image: openmanga-postgres:1
+          image: docker.io/library/openmanga-postgres:1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5432
@@ -104,7 +104,7 @@ spec:
         fsGroup: 999
       containers:
         - name: redis
-          image: openmanga-redis:1
+          image: docker.io/library/openmanga-redis:1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 6379
