@@ -14,6 +14,8 @@ data:
   CDN_PUBLIC_URL: "http://10.0.0.111:3480/cdn"
   NGINX_BIND: "0.0.0.0"
   NGINX_PORT: "3480"
+  API_PORT: "3000"
+  API_HOST: "0.0.0.0"
   COMPOSE_PROFILES: "tts"
   AI_ALLOW_PRIVATE_BASE_URLS: "true"
   MCP_ENABLED: "true"
