@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openmanga-nginx-config
+  namespace: openmanga
+  labels:
+    app: openmanga
+data:
+  default.conf: |
+    resolver 10.43.0.10 valid=10s ipv6=off;
+
+    upstream api_upstream {
+      zone api_upstream 64k;
+      server api.openmanga.svc.cluster.local:3000 resolve;
+      keepalive 32;
+    }
+
+    server {
+      listen 80 default_server;
+      set_real_ip_from 10.0.0.0/8;
+      set_real_ip_from 172.16.0.0/12;
+      set_real_ip_from 192.168.0.0/16;
+      set_real_ip_from 127.0.0.0/8;
+      real_ip_header CF-Connecting-IP;
+      real_ip_recursive on;
+      include /etc/nginx/conf.d/openmanga.inc;
+    }
+
+    server {
+      listen 8080 default_server;
+      include /etc/nginx/conf.d/openmanga.inc;
+    }
