@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: openmanga-kokoro
+  name: kokoro
   namespace: openmanga
   labels:
     app: openmanga
@@ -80,7 +80,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: openmanga-kokoro
+  name: kokoro
   namespace: openmanga
   labels:
     app: openmanga
@@ -97,7 +97,7 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: openmanga-whisper
+  name: whisper
   namespace: openmanga
   labels:
     app: openmanga
@@ -169,7 +169,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: openmanga-whisper
+  name: whisper
   namespace: openmanga
   labels:
     app: openmanga

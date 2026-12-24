@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: openmanga-api
+  name: api
   namespace: openmanga
   labels:
     app: openmanga
@@ -38,13 +38,13 @@ spec:
                 name: openmanga-secrets
           env:
             - name: DATABASE_URL
-              value: "postgres://openmanga:$(POSTGRES_PASSWORD)@openmanga-postgres:5432/openmanga"
+              value: "postgres://openmanga:$(POSTGRES_PASSWORD)@postgres:5432/openmanga"
             - name: REDIS_URL
-              value: "redis://openmanga-redis:6379"
+              value: "redis://redis:6379"
             - name: KOKORO_URL
-              value: "http://openmanga-kokoro:8000"
+              value: "http://kokoro:8000"
             - name: WHISPER_URL
-              value: "http://openmanga-whisper:8000"
+              value: "http://whisper:8000"
           volumeMounts:
             - name: assets-data
               mountPath: /data/assets
@@ -89,7 +89,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: openmanga-api
+  name: api
   namespace: openmanga
   labels:
     app: openmanga
@@ -141,13 +141,13 @@ spec:
                 name: openmanga-secrets
           env:
             - name: DATABASE_URL
-              value: "postgres://openmanga:$(POSTGRES_PASSWORD)@openmanga-postgres:5432/openmanga"
+              value: "postgres://openmanga:$(POSTGRES_PASSWORD)@postgres:5432/openmanga"
             - name: REDIS_URL
-              value: "redis://openmanga-redis:6379"
+              value: "redis://redis:6379"
             - name: KOKORO_URL
-              value: "http://openmanga-kokoro:8000"
+              value: "http://kokoro:8000"
             - name: WHISPER_URL
-              value: "http://openmanga-whisper:8000"
+              value: "http://whisper:8000"
           volumeMounts:
             - name: assets-data
               mountPath: /data/assets

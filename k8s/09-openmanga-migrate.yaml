@@ -33,9 +33,9 @@ spec:
                 name: openmanga-secrets
           env:
             - name: DATABASE_URL
-              value: "postgres://openmanga:$(POSTGRES_PASSWORD)@openmanga-postgres:5432/openmanga"
+              value: "postgres://openmanga:$(POSTGRES_PASSWORD)@postgres:5432/openmanga"
             - name: REDIS_URL
-              value: "redis://openmanga-redis:6379"
+              value: "redis://redis:6379"
           resources:
             requests:
               memory: "256Mi"

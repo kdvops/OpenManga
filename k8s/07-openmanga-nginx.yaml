@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: openmanga-nginx
+  name: nginx
   namespace: openmanga
   labels:
     app: openmanga
@@ -34,7 +34,7 @@ spec:
                 name: openmanga-config
           env:
             - name: NGINX_LOCAL_RESOLVERS
-              value: "10.0.0.101#10.0.0.103"
+              value: "10.43.0.10"
           volumeMounts:
             - name: assets-data
               mountPath: /data/assets
@@ -74,7 +74,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: openmanga-nginx
+  name: nginx
   namespace: openmanga
   labels:
     app: openmanga
@@ -104,6 +104,6 @@ spec:
   http:
     - route:
         - destination:
-            host: openmanga-nginx
+            host: nginx
             port:
               number: 3480
