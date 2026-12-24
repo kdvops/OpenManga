@@ -25,7 +25,7 @@ spec:
         runAsUser: 1001
       containers:
         - name: api
-          image: docker.io/library/openmanga-app:1
+          image: localhost:5000/openmanga-app:latest
           imagePullPolicy: IfNotPresent
           command: ["bun", "apps/api/src/server.ts"]
           ports:
@@ -131,7 +131,7 @@ spec:
       terminationGracePeriodSeconds: 360
       containers:
         - name: worker
-          image: docker.io/library/openmanga-app:1
+          image: localhost:5000/openmanga-app:latest
           imagePullPolicy: IfNotPresent
           command: ["bun", "apps/worker/src/standby.ts"]
           envFrom:

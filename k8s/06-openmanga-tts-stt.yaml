@@ -25,7 +25,7 @@ spec:
         runAsUser: 1001
       containers:
         - name: kokoro
-          image: docker.io/library/openmanga-kokoro:1
+          image: localhost:5000/openmanga-kokoro:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
@@ -121,7 +121,7 @@ spec:
         runAsUser: 1001
       containers:
         - name: whisper
-          image: docker.io/library/openmanga-whisper:1
+          image: localhost:5000/openmanga-whisper:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000

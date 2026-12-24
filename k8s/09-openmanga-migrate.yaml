@@ -23,7 +23,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: migrate
-          image: docker.io/library/openmanga-app:1
+          image: localhost:5000/openmanga-app:latest
           imagePullPolicy: IfNotPresent
           command: ["bun", "apps/api/src/cli/bootstrap.ts"]
           envFrom:
