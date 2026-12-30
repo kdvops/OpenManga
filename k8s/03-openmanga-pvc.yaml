@@ -81,17 +81,3 @@ spec:
   resources:
     requests:
       storage: 10Gi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: openmanga-whisper-cache
-  namespace: openmanga
-  labels:
-    app: openmanga
-spec:
-  accessModes: [ "ReadWriteOnce" ]
-  storageClassName: longhorn
-  resources:
-    requests:
-      storage: 10Gi

@@ -50,7 +50,7 @@ spec:
             - name: KOKORO_URL
               value: "http://kokoro:8000"
             - name: WHISPER_URL
-              value: "http://whisper:8000"
+              value: "http://whisper.whisper.svc.cluster.local:8000"
           volumeMounts:
             - name: assets-data
               mountPath: /data/assets
@@ -159,7 +159,7 @@ spec:
             - name: KOKORO_URL
               value: "http://kokoro:8000"
             - name: WHISPER_URL
-              value: "http://whisper:8000"
+              value: "http://whisper.whisper.svc.cluster.local:8000"
           volumeMounts:
             - name: assets-data
               mountPath: /data/assets
